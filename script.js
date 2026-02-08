@@ -1,83 +1,90 @@
-let books = JSON.parse(localStorage.getItem("books")) || [];
-let history = JSON.parse(localStorage.getItem("history")) || [];
+let books = [
+            {
+                title: "JavaScript Mastery",
+                category: "Technology",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794"
+            },
+            {
+                title: "Business Strategy",
+                category: "Business",
+                image: "https://images.unsplash.com/photo-1529070538774-1843cb3265df"
+            },
+            {
+                title: "UI/UX Design",
+                category: "Design",
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+            },
+            {
+                title: "React Guide",
+                category: "Technology",
+                image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085"
+            },
+            {
+                title: "Startup Guide",
+                category: "Business",
+                image: "https://images.unsplash.com/photo-1483058712412-4245e9b90334"
+            },
+            {
+                title: "Creative Thinking",
+                category: "Design",
+                image: "https://images.unsplash.com/photo-1492724441997-5dc865305da7"
+            }
+        ];
 
-function save(){
-  localStorage.setItem("books", JSON.stringify(books));
-  localStorage.setItem("history", JSON.stringify(history));
-}
+        let history = [];
 
-function render(){
-  const list = document.getElementById("bookList");
-  list.innerHTML = "";
+        const bookGrid = document.getElementById("bookGrid");
+        const historyList = document.getElementById("historyList");
+        const searchInput = document.getElementById("search");
+        const categoryFilter = document.getElementById("categoryFilter");
 
-  // 👉 Only 6 books (3 column × 2 row)
-  books.slice(0,6).forEach((b,i)=>{
-    list.innerHTML += `
-      <div class="book-card">
-        <img src="${b.image || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXYRJQcaBbhTLmnYL16W-uxueQpvymAV-y-w&s'}">
-        <div class="book-content">
-          <h3>mama book ${b.title}</h3>
-          <p>${b.category}</p>
-          <button onclick="borrow(${i})">Borrow</button>
+        function displayBooks() {
+            bookGrid.innerHTML = "";
+            let searchValue = searchInput.value.toLowerCase();
+            let categoryValue = categoryFilter.value;
+
+            books
+                .filter(book =>
+                    book.title.toLowerCase().includes(searchValue) &&
+                    (categoryValue === "all" || book.category === categoryValue)
+                )
+                .forEach((book, index) => {
+                    let card = document.createElement("div");
+                    card.className = "card";
+
+                    card.innerHTML = `
+        <img src="${book.image}">
+        <div class="card-body">
+            <h3>${book.title}</h3>
+            <p>${book.category}</p>
+            <button class="btn borrow" onclick="borrowBook('${book.title}')">Borrow</button>
+            <button class="btn delete" onclick="deleteBook(${index})">Delete</button>
         </div>
-      </div>
-    `;
-  });
+        `;
+                    bookGrid.appendChild(card);
+                });
+        }
 
-  document.getElementById("history").innerHTML =
-    history.map(h => `<li>${h}</li>`).join("");
-}
+        function borrowBook(title) {
+            history.push(title);
+            updateHistory();
+        }
 
-function addBook(){
-  const title = document.getElementById("title").value;
-  const category = document.getElementById("category").value;
-  const image = document.getElementById("image").value;
+        function updateHistory() {
+            historyList.innerHTML = "";
+            history.forEach(item => {
+                let li = document.createElement("li");
+                li.textContent = item;
+                historyList.appendChild(li);
+            });
+        }
 
-  if(title === "" || category === ""){
-    alert("Please fill all fields");
-    return;
-  }
+        function deleteBook(index) {
+            books.splice(index, 1);
+            displayBooks();
+        }
 
-  books.push({ title, category, image });
-  save();
-  render();
-  closeModal();
-}
+        searchInput.addEventListener("input", displayBooks);
+        categoryFilter.addEventListener("change", displayBooks);
 
-function borrow(index){
-  history.push(`Borrowed: ${books[index].title}`);
-  save();
-  render();
-}
-
-function openModal(){
-  document.getElementById("modal").style.display = "flex";
-}
-
-function closeModal(){
-  document.getElementById("modal").style.display = "none";
-}
-
-document.getElementById("search").addEventListener("input", function(){
-  const val = this.value.toLowerCase();
-  const list = document.getElementById("bookList");
-  list.innerHTML = "";
-
-  books
-    .filter(b => b.title.toLowerCase().includes(val))
-    .slice(0,6)
-    .forEach((b,i)=>{
-      list.innerHTML += `
-        <div class="book-card">
-          <img src="${b.image || 'https://m.media-amazon.com/images/I/718wo3iGDhL._AC_UF1000,1000_QL80_.jpg'}">
-          <div class="book-content">
-            <h3>Succes Habit ${b.title}</h3>
-            <p>$30${b.category}</p>
-            <button onclick="borrow(${i})">Borrow</button>
-          </div>
-        </div>
-      `;
-    });
-});
-
-render();
+        displayBooks();
